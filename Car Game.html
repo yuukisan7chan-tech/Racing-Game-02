@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Car Racing Game</title>
+    <style>
+        #gameCanvas {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <script>
+        // Get the canvas element
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set the canvas dimensions
+        canvas.width = 800;
+        canvas.height = 600;
+
+        // Load the car image
+        let carImage = new Image();
+        carImage.src = 'cAR WHITE.png'; // Make sure the image file is in the same directory as the HTML file
+
+        // Define the car object
+        let car = {
+            x: canvas.width / 2,
+            y: canvas.height - 50,
+            width: 50,
+            height: 50,
+            speed: 5
+        };
+
+        // Load the obstacle image
+        let obstacleImage = new Image();
+        obstacleImage.src = 'cAR.png'; // Make sure the image file is in the same directory as the HTML file
+
+        // Define the obstacles
+        let obstacles = [];
+        for (let i = 0; i < 5; i++) {
+            obstacles.push({
+                x: Math.random() * (canvas.width - 50),
+                y: Math.random() * (canvas.height - 50),
+                width: 50,
+                height: 50,
+                speed: 2
+            });
+        }
+
+        // Game state
+        let gameOver = false;
+
+        // Draw the car
+        function drawCar() {
+            ctx.drawImage(carImage, car.x, car.y, car.width, car.height);
+        }
+
+        // Draw the obstacles
+        function drawObstacles() {
+            for (let i = 0; i < obstacles.length; i++) {
+                ctx.drawImage(obstacleImage, obstacles[i].x, obstacles[i].y, obstacles[i].width, obstacles[i].height);
+            }
+        }
+
+        // Draw the track
+        function drawTrack() {
+            // Draw grass
+            ctx.fillStyle = '#32CD32';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw track
+            ctx.fillStyle = '#A9A9A9';
+            ctx.fillRect(200, 0, canvas.width - 400, canvas.height);
+
+            // Draw track lines
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(200, 0);
+            ctx.lineTo(200, canvas.height);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(canvas.width - 200, 0);
+            ctx.lineTo(canvas.width - 200, canvas.height);
+            ctx.stroke();
+
+            // Draw dashed lines
+            ctx.beginPath();
+            ctx.setLineDash([10, 10]);
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+        }
+
+        // Update the game state
+        function update() {
+            if (gameOver) return;
+
+            // Move the car
+            if (car.x < 200) car.x = 200;
+            if (car.x > canvas.width - 200 - car.width) car.x = canvas.width - 200 - car.width;
+
+            // Move the obstacles
+            for (let i = 0; i < obstacles.length; i++) {
+                obstacles[i].y += obstacles[i].speed;
+                if (obstacles[i].y > canvas.height) {
+                    obstacles[i].x = Math.random() * (canvas.width - 400) + 200;
+                    obstacles[i].y = 0;
+                }
+
+                // Check for collisions
+                if (car.x + car.width > obstacles[i].x &&
+                    car.x < obstacles[i].x + obstacles[i].width &&
+                    car.y + car.height > obstacles[i].y &&
+                    car.y < obstacles[i].y + obstacles[i].height) {
+                    gameOver = true;
+                }
+            }
+        }
+
+        // Handle keyboard input
+        document.addEventListener('keydown', (e) => {
+            if (gameOver && e.key === 'k') {
+                resetGame();
+            } else if (!gameOver) {
+                switch (e.key) {
+                    case 'ArrowLeft':
+                        car.x -= car.speed;
+                        break;
+                    case 'ArrowRight':
+                        car.x += car.speed;
+                        break;
+                }
+            }
+        });
+
+        // Reset the game
+        function resetGame() {
+            car.x = canvas.width / 2;
+            car.y = canvas.height - 50;
+            obstacles = [];
+            for (let i = 0; i < 5; i++) {
+                obstacles.push({
+                    x: Math.random() * (canvas.width - 400) + 200,
+                    y: Math.random() * (canvas.height - 50),
+                    width: 50,
+                    height: 50,
+                    speed: 2
+                });
+            }
+            gameOver = false;
+        }
+
+        // Main game loop
+        function loop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawTrack();
+            drawCar();
+            drawObstacles();
+            update();
+            if (gameOver) {
+                ctx.font = '36px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'black';
+                ctx.fillText('Game Over! Press k to play again.', canvas.width / 2, canvas.height / 2);
+            }
+            requestAnimationFrame(loop);
+        }
+
+        // Wait for the images to load before starting the game
+        let imagesLoaded = 0;
+        carImage.onload = () => {
+            imagesLoaded++;
+            if (imagesLoaded === 2) {
+                loop();
+            }
+        };
+        obstacleImage.onload = () => {
+            imagesLoaded++;
+            if (imagesLoaded === 2) {
+                loop();
+            }
+        };
+    </script>
+</body>
+</html>
